@@ -1,0 +1,946 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bilik Akad Syariah</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Media pembelajaran imersif VR/AR + Generative AI untuk mata kuliah Pengantar Perbankan Syariah.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: aula 3D sebagai pusat; misi-misi tersusun sebagai stasiun berurutan di bawahnya, dipandu peta belajar 20 menit. */
+:root{
+  --bg:#eef2f4; --surface:#ffffff; --surface-2:#e3eaee; --ink:#14243a; --muted:#566578;
+  --line:#cdd7de; --brass:#a8781f; --brass-soft:#f3e6c8; --teal:#16676f; --teal-soft:#d4ebec;
+  --ok:#1d7a46; --ok-soft:#d8f0e1; --bad:#b4372f; --bad-soft:#f7dcd9; --warn:#9a6a00;
+  --scene-bg:#10213a;
+  --f-display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body:"Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
+  --f-mono:"JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0d1520; --surface:#152131; --surface-2:#1c2b3e; --ink:#e4eaf1; --muted:#9aa9ba;
+  --line:#2a3b50; --brass:#e0b45c; --brass-soft:#3a2f17; --teal:#5cc2c9; --teal-soft:#143a3e;
+  --ok:#5fd18f; --ok-soft:#15372a; --bad:#f08a80; --bad-soft:#40201e; --warn:#e8b847; --scene-bg:#08111d; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0d1520; --surface:#152131; --surface-2:#1c2b3e; --ink:#e4eaf1; --muted:#9aa9ba;
+  --line:#2a3b50; --brass:#e0b45c; --brass-soft:#3a2f17; --teal:#5cc2c9; --teal-soft:#143a3e;
+  --ok:#5fd18f; --ok-soft:#15372a; --bad:#f08a80; --bad-soft:#40201e; --warn:#e8b847; --scene-bg:#08111d; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.6;margin:0}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+h1,h2,h3{font-family:var(--f-display);line-height:1.15;text-wrap:balance;margin:0}
+h2{font-size:clamp(1.5rem,3.2vw,2.1rem);font-weight:800}
+h3{font-size:1.1rem;font-weight:600}
+p{margin:0}
+a{color:var(--teal)}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+.wrap{max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.eyebrow{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--brass)}
+.muted{color:var(--muted)}
+.btn{display:inline-flex;align-items:center;gap:.5rem;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:.6rem 1rem;border-radius:8px;font-weight:600;font-size:.92rem}
+.btn:hover{border-color:var(--teal)}
+.btn.primary{background:var(--teal);border-color:var(--teal);color:var(--bg)}
+.btn.brass{background:var(--brass);border-color:var(--brass);color:var(--bg)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.sm{padding:.35rem .7rem;font-size:.82rem}
+
+/* header */
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;gap:12px;min-height:56px;flex-wrap:wrap;padding-block:6px}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--f-display);font-weight:800;font-size:1.05rem;text-decoration:none;color:var(--ink)}
+.brand svg{flex:none}
+nav.links{display:flex;gap:2px;flex-wrap:wrap;flex:1;min-width:0}
+nav.links a{color:var(--muted);text-decoration:none;font-size:.85rem;font-weight:600;padding:.3rem .55rem;border-radius:6px}
+nav.links a:hover{color:var(--ink);background:var(--surface-2)}
+.chip{font-family:var(--f-mono);font-size:.75rem;padding:.25rem .6rem;border-radius:999px;border:1px solid var(--line);background:var(--surface-2);white-space:nowrap}
+.chip.on{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+@media (max-width:760px){nav.links{order:3;flex-basis:100%;overflow-x:auto;flex-wrap:nowrap}}
+
+/* hero */
+.hero{padding-block:44px 28px}
+.hero-grid{display:grid;grid-template-columns:1.25fr 1fr;gap:36px;align-items:start}
+.hero h1{font-size:clamp(2rem,5vw,3.3rem);font-weight:800;letter-spacing:-.02em;margin:.4rem 0 .9rem}
+.hero h1 em{font-style:normal;color:var(--teal)}
+.hero p.lead{font-size:1.05rem;color:var(--muted);max-width:58ch}
+.hero .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:1.3rem}
+.meta-row{display:flex;gap:18px;flex-wrap:wrap;margin-top:1.2rem;font-size:.85rem;color:var(--muted)}
+.meta-row b{color:var(--ink);font-family:var(--f-mono)}
+.path{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.path ol{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:4px}
+.path li{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;padding:7px 8px;border-radius:7px}
+.path li .n{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-family:var(--f-mono);font-size:.78rem;border:1.5px solid var(--line);color:var(--muted)}
+.path li.done .n{background:var(--ok);border-color:var(--ok);color:var(--bg)}
+.path li a{color:var(--ink);text-decoration:none;font-weight:600;font-size:.92rem}
+.path li .t{font-family:var(--f-mono);font-size:.75rem;color:var(--muted)}
+.path li:hover{background:var(--surface-2)}
+.bar{height:6px;background:var(--surface-2);border-radius:99px;overflow:hidden;margin-top:12px}
+.bar i{display:block;height:100%;width:0;background:var(--brass);transition:width .4s}
+@media (max-width:860px){.hero-grid{grid-template-columns:1fr}}
+
+section.station{padding-block:40px;border-top:1px solid var(--line)}
+.st-head{display:flex;justify-content:space-between;gap:16px;align-items:end;flex-wrap:wrap;margin-bottom:18px}
+.st-head p{max-width:66ch;color:var(--muted);margin-top:.4rem}
+.badge-done{font-family:var(--f-mono);font-size:.75rem;padding:.25rem .6rem;border-radius:999px;background:var(--surface-2);color:var(--muted)}
+.badge-done.ok{background:var(--ok-soft);color:var(--ok)}
+
+/* 3D */
+.scene-wrap{display:grid;grid-template-columns:1fr 340px;gap:16px}
+@media (max-width:900px){.scene-wrap{grid-template-columns:1fr}}
+.stage{position:relative;border-radius:var(--r);overflow:hidden;background:var(--scene-bg);aspect-ratio:16/10;max-width:100%;min-height:340px}
+.stage canvas{position:relative;z-index:1;display:block;width:100%;height:100%;touch-action:none}
+.stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none}
+.stage.ar video{display:block}
+.stage .hud{position:absolute;z-index:2;left:10px;right:10px;top:10px;display:flex;gap:8px;flex-wrap:wrap;pointer-events:none}
+.stage .hud>*{pointer-events:auto}
+.hud .btn{background:rgba(12,24,40,.78);color:#f1f4f8;border-color:rgba(255,255,255,.18);backdrop-filter:blur(4px)}
+.hud .btn.active{background:#a8781f;border-color:#a8781f}
+.stage .hint{position:absolute;z-index:2;left:10px;bottom:10px;right:10px;color:#dfe7f0;font-size:.8rem;background:rgba(12,24,40,.7);padding:.4rem .7rem;border-radius:6px;width:fit-content;max-width:calc(100% - 20px)}
+.info{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.info .kicker{font-family:var(--f-mono);font-size:.72rem;color:var(--teal);letter-spacing:.08em;text-transform:uppercase}
+.info h3{font-size:1.3rem}
+.info .dalil{background:var(--brass-soft);border-radius:8px;padding:.6rem .8rem;font-size:.84rem}
+.info ul{margin:0;padding-left:1.1rem;font-size:.9rem}
+.visited{display:flex;gap:6px;flex-wrap:wrap}
+.visited span{font-size:.72rem;padding:.15rem .5rem;border-radius:99px;background:var(--surface-2);color:var(--muted);font-weight:600}
+.visited span.v{background:var(--teal-soft);color:var(--teal)}
+
+/* sort */
+.sort-grid{display:grid;grid-template-columns:1fr;gap:14px}
+.deck{display:flex;flex-wrap:wrap;gap:8px;min-height:60px;padding:12px;border:1px dashed var(--line);border-radius:var(--r);background:var(--surface)}
+.tcard{background:var(--surface-2);border:1.5px solid transparent;border-radius:8px;padding:.55rem .75rem;font-size:.86rem;max-width:300px;text-align:left;color:var(--ink);line-height:1.4}
+.tcard.sel{border-color:var(--brass);background:var(--brass-soft)}
+.tcard.ok{border-color:var(--ok);background:var(--ok-soft)}
+.tcard.no{border-color:var(--bad);background:var(--bad-soft)}
+.bins{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media (max-width:760px){.bins{grid-template-columns:1fr 1fr}}
+.bin{border:1.5px solid var(--line);border-radius:var(--r);padding:12px;background:var(--surface);min-height:150px;display:flex;flex-direction:column;gap:8px;text-align:left;color:var(--ink)}
+.bin:hover,.bin.drag{border-color:var(--teal)}
+.bin header{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.bin header b{font-family:var(--f-display);font-size:1.05rem}
+.bin header small{font-size:.72rem;color:var(--muted)}
+.bin .tcard{max-width:none;font-size:.8rem}
+.feedback{border-radius:8px;padding:.7rem .9rem;font-size:.9rem}
+.feedback.ok{background:var(--ok-soft);color:var(--ink);border-left:4px solid var(--ok)}
+.feedback.no{background:var(--bad-soft);color:var(--ink);border-left:4px solid var(--bad)}
+.feedback.neutral{background:var(--surface-2)}
+
+/* sim */
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px;min-width:0}
+.two{display:grid;grid-template-columns:320px 1fr;gap:16px}
+@media (max-width:860px){.two{grid-template-columns:1fr}}
+.field{display:grid;gap:4px;margin-bottom:12px}
+.field label{font-size:.82rem;font-weight:600;display:flex;justify-content:space-between}
+.field label output{font-family:var(--f-mono);color:var(--teal)}
+input[type=range]{width:100%;accent-color:var(--teal)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+@media (max-width:560px){.stats{grid-template-columns:1fr}}
+.stat{background:var(--surface-2);border-radius:8px;padding:.6rem .8rem}
+.stat small{display:block;font-size:.72rem;color:var(--muted)}
+.stat b{font-family:var(--f-mono);font-size:1rem;font-variant-numeric:tabular-nums}
+canvas.chart{width:100%;height:260px;display:block}
+.choices{display:flex;gap:8px;flex-wrap:wrap;margin:.6rem 0}
+.choice{border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:.5rem .9rem;font-weight:600;font-size:.88rem}
+.choice:hover{border-color:var(--teal)}
+.choice.ok{border-color:var(--ok);background:var(--ok-soft)}
+.choice.no{border-color:var(--bad);background:var(--bad-soft)}
+.q{font-weight:600;margin-top:.4rem}
+.legend{display:flex;gap:14px;font-size:.78rem;color:var(--muted);flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:middle}
+
+/* mudharabah */
+.scen{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.scen button{text-align:left;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:.55rem .7rem;font-size:.85rem}
+.scen button.on{border-color:var(--brass);background:var(--brass-soft)}
+.scen button b{display:block;font-size:.9rem}
+canvas#flow{width:100%;height:280px;display:block;border-radius:8px;background:var(--surface-2)}
+
+/* AI lab */
+.ai-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:860px){.ai-grid{grid-template-columns:1fr}}
+.casecard{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.casecard .src{font-family:var(--f-mono);font-size:.7rem;color:var(--muted)}
+.casecard h3{font-size:1.25rem}
+.akad-opts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+@media (max-width:480px){.akad-opts{grid-template-columns:1fr 1fr}}
+.akad-opts button{border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:.45rem;font-weight:600;font-size:.84rem}
+.akad-opts button.on{border-color:var(--teal);background:var(--teal-soft)}
+.akad-opts button.ok{border-color:var(--ok);background:var(--ok-soft)}
+.akad-opts button.no{border-color:var(--bad);background:var(--bad-soft)}
+textarea,input[type=text],input[type=password],select{width:100%;font:inherit;font-size:.9rem;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:.55rem .7rem}
+textarea{min-height:80px;resize:vertical}
+.diagram{background:var(--surface-2);border-radius:8px;overflow-x:auto}
+.diagram svg{display:block;width:100%;min-width:420px;height:auto}
+.levels{display:flex;gap:6px;flex-wrap:wrap}
+.levels button{border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:99px;padding:.25rem .75rem;font-size:.8rem;font-weight:600}
+.levels button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.spinner{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.score{font-family:var(--f-display);font-size:2rem;font-weight:800;color:var(--teal)}
+
+/* quiz */
+.quiz{display:grid;gap:12px}
+.qitem{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+.qitem p{font-weight:600;margin-bottom:8px}
+.qitem label{display:flex;gap:8px;align-items:flex-start;padding:.35rem .5rem;border-radius:6px;font-size:.9rem;cursor:pointer}
+.qitem label:hover{background:var(--surface-2)}
+.qitem label.ok{background:var(--ok-soft)}
+.qitem label.no{background:var(--bad-soft)}
+.qitem .ex{font-size:.82rem;color:var(--muted);margin-top:6px}
+.cert{border:2px solid var(--brass);border-radius:var(--r);padding:22px;text-align:center;background:var(--surface);display:grid;gap:6px;justify-items:center}
+
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(5,10,20,.55);display:grid;place-items:center;z-index:50;padding:16px}
+.modal .box{background:var(--surface);border-radius:12px;padding:22px;max-width:480px;width:100%;display:grid;gap:12px;max-height:90vh;overflow:auto}
+footer{border-top:1px solid var(--line);padding-block:28px;font-size:.84rem;color:var(--muted)}
+footer .wrap{display:grid;grid-template-columns:2fr 1fr 1fr;gap:20px}
+@media (max-width:760px){footer .wrap{grid-template-columns:1fr}}
+footer b{color:var(--ink)}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:.6rem 1rem;border-radius:8px;font-size:.88rem;z-index:60;max-width:calc(100% - 32px)}
+</style>
+
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#top">
+      <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="1" y="1" width="28" height="28" rx="6" fill="var(--teal)"/><path d="M15 5 L17.5 12.5 L25 15 L17.5 17.5 L15 25 L12.5 17.5 L5 15 L12.5 12.5 Z" fill="var(--brass-soft)"/><circle cx="15" cy="15" r="2.6" fill="var(--teal)"/></svg>
+      Bilik Akad
+    </a>
+    <nav class="links" aria-label="Stasiun">
+      <a href="#aula">Aula 3D</a><a href="#misi1">Sortir</a><a href="#misi2">Murabahah</a><a href="#misi3">Mudharabah</a><a href="#lab">Lab AI</a><a href="#evaluasi">Evaluasi</a>
+    </nav>
+    <div class="tools">
+      <span class="chip" id="timerChip" title="Waktu belajar">⏱ 00:00</span>
+      <button class="chip" id="aiChip" type="button">AI: luring</button>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="eyebrow">Pengantar Perbankan Syariah · Media imersif</span>
+      <h1>Masuki aula bank syariah, <em>pilih akad</em>, rasakan bedanya.</h1>
+      <p class="lead">Bilik Akad adalah ruang belajar 3D yang bisa dijelajahi di laptop, dilihat lewat kamera ponsel (AR), dan dipadukan dengan Generative AI. Anda memilah transaksi, menghitung angsuran, membagi hasil usaha, lalu menghadapi kasus nasabah yang dibuat AI setiap kali.</p>
+      <div class="actions">
+        <a class="btn primary" href="#aula">Mulai di Aula 3D</a>
+        <button class="btn" type="button" id="openAI2">Atur kunci Gemini (opsional)</button>
+      </div>
+      <div class="meta-row">
+        <span><b>6</b> stasiun</span><span><b>4</b> titik keputusan aktif</span><span><b>15–20</b> menit</span><span>Berbasis <b>UU 21/2008</b> &amp; fatwa DSN-MUI</span>
+      </div>
+    </div>
+    <aside class="path" aria-label="Peta belajar">
+      <span class="eyebrow">Peta belajar Anda</span>
+      <ol id="pathList">
+        <li data-k="aula"><span class="n">1</span><a href="#aula">Jelajahi Aula Akad (VR/AR)</a><span class="t">5 mnt</span></li>
+        <li data-k="sort"><span class="n">2</span><a href="#misi1">Misi Sortir: riba, gharar, maysir</a><span class="t">3 mnt</span></li>
+        <li data-k="mur"><span class="n">3</span><a href="#misi2">Simulator Murabahah vs bunga</a><span class="t">3 mnt</span></li>
+        <li data-k="mud"><span class="n">4</span><a href="#misi3">Lab bagi hasil Mudharabah</a><span class="t">3 mnt</span></li>
+        <li data-k="lab"><span class="n">5</span><a href="#lab">Kasus nasabah dari AI</a><span class="t">4 mnt</span></li>
+        <li data-k="eval"><span class="n">6</span><a href="#evaluasi">Evaluasi pemahaman</a><span class="t">2 mnt</span></li>
+      </ol>
+      <div class="bar"><i id="progBar"></i></div>
+      <p class="muted" style="font-size:.8rem;margin-top:8px" id="progText">0 dari 6 stasiun selesai</p>
+    </aside>
+  </div>
+</section>
+
+<!-- STASIUN 1 -->
+<section class="station" id="aula">
+  <div class="wrap">
+    <div class="st-head">
+      <div><span class="eyebrow">Stasiun 1 · VR / AR</span><h2>Aula Akad</h2>
+        <p>Putar, perbesar, dan klik tujuh paviliun di aula. Tiap paviliun memuat satu konsep dasar beserta dasar hukumnya. Buka minimal enam untuk menyelesaikan stasiun ini.</p></div>
+      <span class="badge-done" id="bd-aula">Belum selesai</span>
+    </div>
+    <div class="scene-wrap">
+      <div class="stage" id="stage">
+        <video id="camVideo" playsinline muted></video>
+        <canvas id="scene3d" aria-label="Aula bank syariah tiga dimensi"></canvas>
+        <div class="hud">
+          <button class="btn sm active" id="mVR" type="button">Mode VR 3D</button>
+          <button class="btn sm" id="mAR" type="button">Mode AR kamera</button>
+          <button class="btn sm" id="mTour" type="button">Tur otomatis</button>
+          <button class="btn sm" id="mXR" type="button" hidden>Headset VR</button>
+        </div>
+        <div class="hint" id="hint3d">Seret untuk memutar · cubit/scroll untuk zoom · klik paviliun</div>
+      </div>
+      <div class="info" id="infoPanel" aria-live="polite">
+        <span class="kicker">Petunjuk</span>
+        <h3>Pilih paviliun</h3>
+        <p class="muted">Pilar oktagonal di tengah adalah Meja Regulasi. Enam paviliun di sekelilingnya berisi larangan dalam muamalah dan lima akad utama bank syariah.</p>
+        <div class="visited" id="visited"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STASIUN 2 -->
+<section class="station" id="misi1">
+  <div class="wrap">
+    <div class="st-head">
+      <div><span class="eyebrow">Stasiun 2 · Titik keputusan 1</span><h2>Misi Sortir Transaksi</h2>
+        <p>Ketuk satu kartu transaksi, lalu ketuk keranjang yang tepat (di laptop bisa diseret). Setiap kartu langsung dinilai beserta alasannya.</p></div>
+      <span class="badge-done" id="bd-sort">Belum selesai</span>
+    </div>
+    <div class="sort-grid">
+      <div class="deck" id="deck" aria-label="Kartu transaksi"></div>
+      <div class="bins" id="bins"></div>
+      <div class="feedback neutral" id="sortFb">Pilih kartu untuk memulai. Skor: <b id="sortScore">0/10</b></div>
+    </div>
+  </div>
+</section>
+
+<!-- STASIUN 3 -->
+<section class="station" id="misi2">
+  <div class="wrap">
+    <div class="st-head">
+      <div><span class="eyebrow">Stasiun 3 · Titik keputusan 2</span><h2>Simulator Murabahah vs Kredit Berbunga</h2>
+        <p>Bu Sari ingin membeli motor. Atur harga, uang muka, margin, dan tenor. Grafik membandingkan angsuran bulanan murabahah dengan kredit bunga mengambang ketika suku bunga naik di tahun kedua.</p></div>
+      <span class="badge-done" id="bd-mur">Belum selesai</span>
+    </div>
+    <div class="two">
+      <div class="panel">
+        <div class="field"><label for="sHarga">Harga perolehan motor <output id="oHarga"></output></label><input type="range" id="sHarga" min="10" max="60" step="1" value="24"></div>
+        <div class="field"><label for="sDP">Uang muka <output id="oDP"></output></label><input type="range" id="sDP" min="0" max="40" step="5" value="20"></div>
+        <div class="field"><label for="sMargin">Margin murabahah per tahun (flat) <output id="oMargin"></output></label><input type="range" id="sMargin" min="4" max="14" step="0.5" value="8"></div>
+        <div class="field"><label for="sTenor">Tenor <output id="oTenor"></output></label><input type="range" id="sTenor" min="1" max="5" step="1" value="3"></div>
+        <div class="field"><label for="sNaik">Kenaikan bunga acuan di tahun ke-2 <output id="oNaik"></output></label><input type="range" id="sNaik" min="0" max="6" step="0.5" value="3"></div>
+      </div>
+      <div class="panel">
+        <div class="stats">
+          <div class="stat"><small>Harga jual murabahah (dikunci di akad)</small><b id="vJual">–</b></div>
+          <div class="stat"><small>Angsuran murabahah / bulan</small><b id="vAngs">–</b></div>
+          <div class="stat"><small id="lKonv">Total bayar kredit berbunga</small><b id="vKonv">–</b></div>
+        </div>
+        <div class="legend"><span><i style="background:var(--teal)"></i>Murabahah (tetap)</span><span><i style="background:var(--brass)"></i>Kredit bunga mengambang</span></div>
+        <canvas class="chart" id="chartMur" aria-label="Grafik angsuran per bulan"></canvas>
+        <p class="q">Keputusan: bank menaikkan suku bunga acuan di tahun ke-2. Apa yang terjadi pada angsuran murabahah Bu Sari?</p>
+        <div class="choices" id="murChoices">
+          <button class="choice" data-a="naik" type="button">Ikut naik</button>
+          <button class="choice" data-a="tetap" type="button">Tetap sampai lunas</button>
+          <button class="choice" data-a="nego" type="button">Bank boleh menaikkan margin sepihak</button>
+        </div>
+        <div class="feedback neutral" id="murFb" hidden></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STASIUN 4 -->
+<section class="station" id="misi3">
+  <div class="wrap">
+    <div class="st-head">
+      <div><span class="eyebrow">Stasiun 4 · Titik keputusan 3</span><h2>Lab Bagi Hasil Mudharabah</h2>
+        <p>Anda adalah shahibul maal yang menyerahkan modal Rp100 juta kepada Pak Hadi (mudharib) untuk usaha katering. Tentukan nisbah, tebak siapa menanggung kerugian, lalu jalankan skenario usaha.</p></div>
+      <span class="badge-done" id="bd-mud">Belum selesai</span>
+    </div>
+    <div class="two">
+      <div class="panel">
+        <div class="field"><label for="sNisbah">Nisbah untuk Anda : Pak Hadi <output id="oNisbah"></output></label><input type="range" id="sNisbah" min="20" max="80" step="5" value="40"></div>
+        <p style="font-size:.84rem;font-weight:600;margin:.2rem 0 .4rem">Skenario hasil usaha 1 tahun</p>
+        <div class="scen" id="scen">
+          <button type="button" data-s="untung" class="on"><b>Untung Rp30 jt</b>Pesanan ramai</button>
+          <button type="button" data-s="impas"><b>Impas</b>Pendapatan = biaya</button>
+          <button type="button" data-s="rugi"><b>Rugi Rp20 jt</b>Harga bahan naik, bukan lalai</button>
+          <button type="button" data-s="lalai"><b>Rugi Rp20 jt</b>Mudharib lalai/melanggar</button>
+        </div>
+        <p class="q" style="font-size:.88rem">Tebakan Anda sebelum dijalankan: siapa menanggung kerugian finansial?</p>
+        <select id="mudGuess" aria-label="Tebakan penanggung rugi">
+          <option value="">Pilih tebakan…</option>
+          <option value="modal">Pemilik modal, kecuali mudharib lalai</option>
+          <option value="bagi">Dibagi sesuai nisbah</option>
+          <option value="mudharib">Selalu mudharib</option>
+        </select>
+        <button class="btn brass" id="runMud" type="button" style="margin-top:12px;width:100%;justify-content:center">Jalankan usaha</button>
+      </div>
+      <div class="panel">
+        <canvas id="flow" aria-label="Animasi aliran modal dan hasil"></canvas>
+        <div class="stats" style="margin-top:12px">
+          <div class="stat"><small>Diterima kembali oleh Anda</small><b id="vMine">–</b></div>
+          <div class="stat"><small>Bagian Pak Hadi</small><b id="vHadi">–</b></div>
+          <div class="stat"><small>Penanggung rugi</small><b id="vLoss">–</b></div>
+        </div>
+        <div class="feedback neutral" id="mudFb">Atur nisbah dan pilih tebakan, lalu jalankan.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STASIUN 5 -->
+<section class="station" id="lab">
+  <div class="wrap">
+    <div class="st-head">
+      <div><span class="eyebrow">Stasiun 5 · GenAI · Titik keputusan 4</span><h2>Lab Kasus Nasabah</h2>
+        <p>AI menyusun kasus nasabah baru beserta diagram alur akadnya. Pilih akad, tulis alasan singkat, dan AI menilai penalaran Anda dengan rubrik. Selesaikan tiga kasus.</p></div>
+      <span class="badge-done" id="bd-lab">0/3 kasus</span>
+    </div>
+    <div class="ai-grid">
+      <div class="casecard">
+        <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center">
+          <div class="levels" id="levels">
+            <button type="button" data-l="mudah" class="on">Mudah</button><button type="button" data-l="sedang">Sedang</button><button type="button" data-l="sulit">Sulit</button>
+          </div>
+          <button class="btn primary sm" id="genCase" type="button">Buat kasus baru</button>
+        </div>
+        <span class="src" id="caseSrc">Sumber: –</span>
+        <h3 id="caseTitle">Memuat kasus…</h3>
+        <p id="caseStory" class="muted"></p>
+        <div class="diagram" id="caseDiagram"></div>
+        <p class="muted" style="font-size:.78rem">Panah transaksi muncul lengkap setelah Anda menjawab.</p>
+      </div>
+      <div class="casecard">
+        <p class="q" style="margin:0">Akad apa yang paling tepat?</p>
+        <div class="akad-opts" id="akadOpts"></div>
+        <label for="reason" style="font-size:.85rem;font-weight:600">Alasan Anda (1–3 kalimat)</label>
+        <textarea id="reason" placeholder="Contoh: Bank membeli barang lalu menjualnya kepada nasabah dengan margin yang disepakati…"></textarea>
+        <button class="btn brass" id="evalCase" type="button">Nilai jawaban dengan AI</button>
+        <div id="caseResult" hidden>
+          <div style="display:flex;gap:14px;align-items:center"><span class="score" id="caseScore">0/4</span><span class="muted" id="caseVerdict"></span></div>
+          <div class="feedback neutral" id="caseFb"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STASIUN 6 -->
+<section class="station" id="evaluasi">
+  <div class="wrap">
+    <div class="st-head">
+      <div><span class="eyebrow">Stasiun 6 · Asesmen</span><h2>Evaluasi Pemahaman</h2>
+        <p>Delapan soal yang mencakup seluruh stasiun. Skor 75 atau lebih memberi Anda lencana Penasihat Akad.</p></div>
+      <span class="badge-done" id="bd-eval">Belum dikerjakan</span>
+    </div>
+    <form class="quiz" id="quiz"></form>
+    <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap"><button class="btn primary" id="submitQuiz" type="button">Periksa jawaban</button><button class="btn" id="resetAll" type="button">Ulangi dari awal</button></div>
+    <div id="quizResult" style="margin-top:16px"></div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div><b>Bilik Akad</b> — prototipe media pembelajaran VR/AR + Generative AI untuk mata kuliah Pengantar Perbankan Syariah. Berjalan tanpa kunci API (mode luring); hubungkan kunci Google Gemini untuk kasus dan umpan balik generatif.</div>
+    <div><b>Rujukan</b><br>UU No. 21 Tahun 2008 · Fatwa DSN-MUI No. 01, 02, 04, 07, 08, 09/DSN-MUI/IV/2000 · Fatwa MUI No. 1 Tahun 2004 · Antonio (2001) · Ascarya (2007)</div>
+    <div><b>Teknologi</b><br>Three.js (WebGL) · WebXR · getUserMedia (AR kamera) · Google Gemini API</div>
+  </div>
+</footer>
+
+<div class="modal" id="aiModal" hidden role="dialog" aria-modal="true" aria-labelledby="aiTitle">
+  <div class="box">
+    <h3 id="aiTitle">Hubungkan Generative AI</h3>
+    <p class="muted" style="font-size:.88rem">Masukkan kunci API Google Gemini (gratis di Google AI Studio). Kunci hanya disimpan di peramban Anda. Tanpa kunci, aplikasi memakai generator kasus luring berbasis templat acak.</p>
+    <label for="apiKey" style="font-size:.85rem;font-weight:600">Kunci API</label>
+    <input type="password" id="apiKey" placeholder="AIza…" autocomplete="off">
+    <label for="apiModel" style="font-size:.85rem;font-weight:600">Model</label>
+    <input type="text" id="apiModel" value="gemini-2.5-flash">
+    <div id="aiTestMsg" class="muted" style="font-size:.85rem"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">
+      <button class="btn" id="aiClear" type="button">Pakai mode luring</button>
+      <button class="btn" id="aiClose" type="button">Tutup</button>
+      <button class="btn primary" id="aiSave" type="button">Simpan &amp; uji</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+(function(){
+"use strict";
+/* ---------- util & state ---------- */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const rp=n=>"Rp"+Math.round(n).toLocaleString("id-ID");
+const jt=n=>"Rp"+(n/1e6).toLocaleString("id-ID",{maximumFractionDigits:1})+" jt";
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const store={get(k,d){try{const v=localStorage.getItem("bilik_"+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem("bilik_"+k,JSON.stringify(v))}catch(e){}}};
+const state=store.get("state",{done:{},visited:[],labCount:0,t0:null,elapsed:0});
+function save(){store.set("state",state)}
+function toast(msg){const t=$("#toast");t.textContent=msg;t.hidden=false;clearTimeout(toast._t);toast._t=setTimeout(()=>t.hidden=true,2600)}
+function complete(k,label){
+  if(!state.done[k]){state.done[k]=true;save();toast("Stasiun selesai: "+label)}
+  renderProgress();
+}
+function renderProgress(){
+  const keys=["aula","sort","mur","mud","lab","eval"];
+  let n=0;keys.forEach(k=>{const li=document.querySelector('#pathList li[data-k="'+k+'"]');const d=!!state.done[k];li.classList.toggle("done",d);if(d){n++;li.querySelector(".n").textContent="✓"}else li.querySelector(".n").textContent=keys.indexOf(k)+1;
+    const b=$("#bd-"+k);if(b&&d){b.classList.add("ok");if(k!=="lab")b.textContent="Selesai"}});
+  $("#progBar").style.width=(n/6*100)+"%";$("#progText").textContent=n+" dari 6 stasiun selesai";
+  $("#bd-lab").textContent=Math.min(state.labCount,3)+"/3 kasus";if(state.labCount>=3)$("#bd-lab").classList.add("ok");
+}
+/* timer */
+function startTimer(){if(!state.t0){state.t0=Date.now()-state.elapsed*1000;}}
+setInterval(()=>{if(!state.t0)return;state.elapsed=Math.floor((Date.now()-state.t0)/1000);const m=Math.floor(state.elapsed/60),s=state.elapsed%60;
+  $("#timerChip").textContent="⏱ "+String(m).padStart(2,"0")+":"+String(s).padStart(2,"0")+" / 20:00";if(state.elapsed%10===0)save()},1000);
+if(state.t0){state.t0=Date.now()-state.elapsed*1000}
+document.addEventListener("pointerdown",startTimer,{once:true});
+
+/* ---------- KONTEN ---------- */
+const AKAD={
+  wadiah:{nama:"Wadiah",warna:0x3f8fd6},
+  mudharabah:{nama:"Mudharabah",warna:0xd08a2a},
+  musyarakah:{nama:"Musyarakah",warna:0x7b5cd6},
+  murabahah:{nama:"Murabahah",warna:0x1f9a8f},
+  ijarah:{nama:"Ijarah",warna:0xc7577a}
+};
+const PAV=[
+ {id:"regulasi",nama:"Meja Regulasi",kicker:"Kerangka hukum",
+  isi:"Indonesia menganut <i>dual banking system</i>: bank konvensional dan bank syariah berjalan berdampingan. Bank syariah pertama, Bank Muamalat Indonesia, beroperasi sejak 1992.",
+  poin:["UU No. 21 Tahun 2008 tentang Perbankan Syariah mengatur Bank Umum Syariah (BUS), Unit Usaha Syariah (UUS), dan BPRS.","OJK mengawasi aspek kelembagaan dan kehati-hatian.","DSN-MUI menerbitkan fatwa; Dewan Pengawas Syariah (DPS) di tiap bank memastikan produk sesuai fatwa."],
+  dalil:"Pasal 2 UU 21/2008: kegiatan usaha berasaskan prinsip syariah, demokrasi ekonomi, dan prinsip kehati-hatian."},
+ {id:"larangan",nama:"Paviliun Larangan",kicker:"Riba · Gharar · Maysir",
+  isi:"Tiga unsur yang harus bebas dari setiap transaksi bank syariah.",
+  poin:["<b>Riba</b>: tambahan yang disyaratkan atas pinjaman (riba nasi'ah) atau pertukaran barang ribawi sejenis yang tidak sama takarannya (riba fadhl).","<b>Gharar</b>: ketidakjelasan objek, harga, atau penyerahan yang berpotensi merugikan salah satu pihak.","<b>Maysir</b>: untung-untungan/judi, satu pihak menang atas kerugian pihak lain."],
+  dalil:"QS Al-Baqarah 275: \"…Allah telah menghalalkan jual beli dan mengharamkan riba.\" Fatwa MUI No. 1 Tahun 2004: bunga bank termasuk riba."},
+ {id:"wadiah",nama:"Paviliun Wadiah",kicker:"Penghimpunan dana · titipan",
+  isi:"Nasabah menitipkan dana. Pada <i>wadiah yad dhamanah</i> bank boleh memanfaatkan dana dan menjamin pengembaliannya utuh.",
+  poin:["Dipakai pada giro dan tabungan wadiah.","Bank boleh memberi bonus (athaya) secara sukarela, tetapi tidak boleh diperjanjikan di awal.","Berbeda dengan tabungan mudharabah yang memberi bagi hasil sesuai nisbah."],
+  dalil:"Fatwa DSN-MUI No. 01/DSN-MUI/IV/2000 (Giro) dan No. 02/DSN-MUI/IV/2000 (Tabungan)."},
+ {id:"mudharabah",nama:"Paviliun Mudharabah",kicker:"Bagi hasil · modal + keahlian",
+  isi:"Shahibul maal menyediakan 100% modal, mudharib mengelola usaha. Keuntungan dibagi menurut nisbah yang disepakati di awal.",
+  poin:["Nisbah berupa persentase keuntungan, bukan persentase modal atau angka tetap.","Kerugian finansial ditanggung pemilik modal, kecuali akibat kelalaian, kesengajaan, atau pelanggaran mudharib.","Dipakai pada deposito/tabungan mudharabah dan pembiayaan usaha."],
+  dalil:"Fatwa DSN-MUI No. 07/DSN-MUI/IV/2000 tentang Pembiayaan Mudharabah (Qiradh)."},
+ {id:"musyarakah",nama:"Paviliun Musyarakah",kicker:"Kemitraan · modal bersama",
+  isi:"Dua pihak atau lebih sama-sama menyetor modal untuk satu usaha.",
+  poin:["Keuntungan dibagi sesuai kesepakatan.","Kerugian dibagi sesuai porsi modal masing-masing.","Varian <i>musyarakah mutanaqishah</i>: porsi bank berkurang bertahap, sering untuk pembiayaan rumah."],
+  dalil:"Fatwa DSN-MUI No. 08/DSN-MUI/IV/2000; Fatwa No. 73/DSN-MUI/XI/2008 (Musyarakah Mutanaqishah)."},
+ {id:"murabahah",nama:"Paviliun Murabahah",kicker:"Jual beli · harga pokok + margin",
+  isi:"Bank membeli barang lalu menjualnya kepada nasabah dengan harga pokok ditambah margin yang diketahui dan disepakati. Nasabah boleh membayar secara angsuran.",
+  poin:["Barang harus sudah menjadi milik bank sebelum dijual.","Harga jual tetap selama akad, tidak berubah karena suku bunga pasar.","Bank boleh mewakilkan pembelian kepada nasabah (wakalah); akad murabahah dilakukan setelah barang secara prinsip milik bank."],
+  dalil:"Fatwa DSN-MUI No. 04/DSN-MUI/IV/2000 tentang Murabahah."},
+ {id:"ijarah",nama:"Paviliun Ijarah",kicker:"Sewa · pemindahan manfaat",
+  isi:"Pemindahan hak guna (manfaat) atas barang atau jasa dengan imbalan sewa (ujrah), tanpa pemindahan kepemilikan.",
+  poin:["Objek berupa manfaat yang jelas dan dapat dinilai.","Biaya pemeliharaan pokok menjadi tanggungan pemilik barang (bank).","<i>Ijarah muntahiyah bittamlik</i> (IMBT): sewa yang diakhiri pemindahan kepemilikan dengan akad terpisah."],
+  dalil:"Fatwa DSN-MUI No. 09/DSN-MUI/IV/2000; Fatwa No. 27/DSN-MUI/III/2002 (IMBT)."}
+];
+
+/* ---------- 3D AULA ---------- */
+const canvas=$("#scene3d"), stage=$("#stage");
+let renderer,scene,camera,controls,clickables=[],kioskGroups={},clock,tourOn=false,camTween=null;
+function makeLabel(text,sub){
+  const c=document.createElement("canvas");c.width=512;c.height=160;const g=c.getContext("2d");
+  g.fillStyle="rgba(12,24,40,0.86)";roundRect(g,8,8,496,144,26);g.fill();
+  g.strokeStyle="#d9ab52";g.lineWidth=4;roundRect(g,8,8,496,144,26);g.stroke();
+  g.fillStyle="#ffffff";g.font="700 52px 'Bricolage Grotesque', sans-serif";g.textAlign="center";g.fillText(text,256,78);
+  g.fillStyle="#d9ab52";g.font="500 28px 'Plus Jakarta Sans', sans-serif";g.fillText(sub,256,124);
+  const tex=new THREE.CanvasTexture(c);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,depthTest:false}));sp.scale.set(2.4,.75,1);sp.renderOrder=5;return sp;
+}
+function roundRect(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
+function floorTexture(){
+  const c=document.createElement("canvas");c.width=c.height=512;const g=c.getContext("2d");
+  g.fillStyle="#1b3150";g.fillRect(0,0,512,512);g.strokeStyle="#2c4a70";g.lineWidth=3;
+  const star=(cx,cy,r)=>{g.beginPath();for(let i=0;i<16;i++){const a=i*Math.PI/8,rr=i%2?r*.55:r;g.lineTo(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr)}g.closePath();g.stroke()};
+  for(let x=0;x<=512;x+=128)for(let y=0;y<=512;y+=128){star(x,y,52);g.strokeRect(x-18,y-18,36,36)}
+  g.strokeStyle="#c79a45";g.lineWidth=2;for(let x=64;x<=512;x+=128)for(let y=64;y<=512;y+=128){star(x,y,28)}
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(6,6);return t;
+}
+function mat(color,em){return new THREE.MeshStandardMaterial({color,roughness:.45,metalness:.25,emissive:em||0x000000})}
+function buildObject(id){
+  const g=new THREE.Group();
+  if(id==="regulasi"){
+    const p=new THREE.Mesh(new THREE.CylinderGeometry(.7,.85,2.6,8),mat(0xe8d3a0,0x2a1d05));p.position.y=1.3;g.add(p);
+    const top=new THREE.Mesh(new THREE.OctahedronGeometry(.5),mat(0xd9ab52,0x5a3c08));top.position.y=3;g.add(top);g.userData.spin=top;
+  }else if(id==="larangan"){
+    const cols=[0xd8453b,0xe0812f,0x9b3fb5];["R","G","M"].forEach((l,i)=>{const s=new THREE.Mesh(new THREE.SphereGeometry(.32,24,16),mat(cols[i],0x220000));const a=i*2.094;s.position.set(Math.cos(a)*.55,1.5+Math.sin(i)*.1,Math.sin(a)*.55);g.add(s)});
+    const ring=new THREE.Mesh(new THREE.TorusGeometry(1.0,.07,12,48),mat(0xff5a4f,0x550000));ring.position.y=1.5;g.add(ring);
+    const bar=new THREE.Mesh(new THREE.BoxGeometry(1.9,.1,.1),mat(0xff5a4f,0x550000));bar.position.y=1.5;bar.rotation.z=Math.PI/4;g.add(bar);g.userData.spin=ring;g.userData.spin2=bar;
+  }else if(id==="wadiah"){
+    const v=new THREE.Mesh(new THREE.BoxGeometry(1.1,1.1,1.1),mat(0x3f8fd6));v.position.y=1.35;g.add(v);
+    const d=new THREE.Mesh(new THREE.CylinderGeometry(.28,.28,.1,24),mat(0xd9ab52,0x3a2805));d.rotation.x=Math.PI/2;d.position.set(0,1.35,.58);g.add(d);g.userData.spin=d;g.userData.spinAxis="z";
+  }else if(id==="mudharabah"){
+    const person=(x,c)=>{const b=new THREE.Mesh(new THREE.CylinderGeometry(.18,.25,.75,16),mat(c));b.position.set(x,1.2,0);const h=new THREE.Mesh(new THREE.SphereGeometry(.18,16,12),mat(c));h.position.set(x,1.75,0);g.add(b,h)};
+    person(-.55,0x3f8fd6);person(.55,0xd08a2a);
+    const coins=new THREE.Group();for(let i=0;i<5;i++){const c=new THREE.Mesh(new THREE.CylinderGeometry(.16,.16,.05,24),mat(0xe8bf55,0x3a2805));c.position.y=i*.06;coins.add(c)}coins.position.set(0,1.6,0);g.add(coins);g.userData.bob=coins;
+  }else if(id==="musyarakah"){
+    const a=new THREE.Mesh(new THREE.BoxGeometry(.7,.7,.7),mat(0x7b5cd6));a.position.set(-.22,1.2,0);
+    const b=new THREE.Mesh(new THREE.BoxGeometry(.7,.7,.7),mat(0x1f9a8f));b.position.set(.22,1.65,0);g.add(a,b);g.userData.spin=g;g.userData.selfSpin=true;
+  }else if(id==="murabahah"){
+    const h=new THREE.Mesh(new THREE.BoxGeometry(.9,.7,.9),mat(0xf0ead8));h.position.y=1.15;
+    const r=new THREE.Mesh(new THREE.ConeGeometry(.8,.55,4),mat(0x1f9a8f));r.position.y=1.78;r.rotation.y=Math.PI/4;
+    const tag=new THREE.Mesh(new THREE.BoxGeometry(.4,.25,.03),mat(0xd9ab52,0x3a2805));tag.position.set(.55,1.95,.3);tag.rotation.z=-.3;g.add(h,r,tag);g.userData.bob=tag;
+  }else if(id==="ijarah"){
+    const k=new THREE.Group();const ring=new THREE.Mesh(new THREE.TorusGeometry(.3,.08,12,32),mat(0xd9ab52,0x3a2805));ring.position.x=-.45;
+    const shaft=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,1,12),mat(0xd9ab52,0x3a2805));shaft.rotation.z=Math.PI/2;shaft.position.x=.2;
+    const t1=new THREE.Mesh(new THREE.BoxGeometry(.08,.22,.08),mat(0xd9ab52));t1.position.set(.55,-.12,0);const t2=t1.clone();t2.position.x=.4;
+    k.add(ring,shaft,t1,t2);k.position.y=1.5;g.add(k);g.userData.spin=k;
+  }
+  return g;
+}
+function init3D(){
+  if(typeof THREE==="undefined"){$("#hint3d").textContent="Pustaka 3D gagal dimuat. Periksa koneksi internet lalu muat ulang.";return}
+  renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+  scene=new THREE.Scene();scene.background=new THREE.Color(0x10213a);scene.fog=new THREE.Fog(0x10213a,16,34);
+  camera=new THREE.PerspectiveCamera(55,1,.1,100);camera.position.set(0,6.5,13);
+  controls=new THREE.OrbitControls(camera,canvas);controls.target.set(0,1.2,0);controls.enableDamping=true;controls.maxPolarAngle=Math.PI*.48;controls.minDistance=3;controls.maxDistance=20;
+  scene.add(new THREE.HemisphereLight(0xdbe8ff,0x223044,.85));
+  const sun=new THREE.DirectionalLight(0xfff1d6,.9);sun.position.set(5,10,6);scene.add(sun);
+  const lamp=new THREE.PointLight(0xd9ab52,.8,18);lamp.position.set(0,5,0);scene.add(lamp);
+  const env=new THREE.Group();env.name="env";scene.add(env);
+  const floor=new THREE.Mesh(new THREE.CircleGeometry(12,64),new THREE.MeshStandardMaterial({map:floorTexture(),roughness:.8}));floor.rotation.x=-Math.PI/2;env.add(floor);
+  for(let i=0;i<16;i++){const a=i/16*Math.PI*2;const col=new THREE.Mesh(new THREE.CylinderGeometry(.18,.22,5,10),mat(0xe8dcc0));col.position.set(Math.cos(a)*11,2.5,Math.sin(a)*11);env.add(col)}
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(11,.25,8,96),mat(0xd9ab52,0x2a1d05));ring.rotation.x=Math.PI/2;ring.position.y=5;env.add(ring);
+  const dome=new THREE.Mesh(new THREE.SphereGeometry(11.2,48,16,0,Math.PI*2,0,Math.PI/2),new THREE.MeshStandardMaterial({color:0x162b48,side:THREE.BackSide,roughness:1}));dome.position.y=5;env.add(dome);
+  PAV.forEach((p,i)=>{
+    const grp=new THREE.Group();
+    let x=0,z=0;if(i>0){const a=(i-1)/6*Math.PI*2-Math.PI/2;x=Math.cos(a)*6;z=Math.sin(a)*6}
+    grp.position.set(x,0,z);
+    if(i>0){const ped=new THREE.Mesh(new THREE.CylinderGeometry(1.1,1.25,.7,8),mat(0x2a4468));ped.position.y=.35;grp.add(ped);
+      const glow=new THREE.Mesh(new THREE.RingGeometry(1.3,1.45,48),new THREE.MeshBasicMaterial({color:0xd9ab52,side:THREE.DoubleSide,transparent:true,opacity:.5}));glow.rotation.x=-Math.PI/2;glow.position.y=.02;grp.add(glow);grp.userData.glow=glow}
+    const obj=buildObject(p.id);grp.add(obj);grp.userData.obj=obj;
+    const sub={regulasi:"UU 21/2008 · OJK · DSN",larangan:"Riba · Gharar · Maysir",wadiah:"Titipan",mudharabah:"Bagi hasil",musyarakah:"Kemitraan",murabahah:"Jual beli",ijarah:"Sewa"}[p.id];
+    const lab=makeLabel(p.nama.replace("Paviliun ",""),sub);lab.position.y=i===0?4:2.9;grp.add(lab);
+    grp.traverse(o=>{if(o.isMesh){o.userData.pav=p.id;clickables.push(o)}});
+    grp.userData.pav=p.id;kioskGroups[p.id]=grp;scene.add(grp);
+  });
+  clock=new THREE.Clock();resize3D();new ResizeObserver(resize3D).observe(stage);
+  let down=null;canvas.addEventListener("pointerdown",e=>{down=[e.clientX,e.clientY]});
+  canvas.addEventListener("pointerup",e=>{if(!down)return;const d=Math.hypot(e.clientX-down[0],e.clientY-down[1]);down=null;if(d>6)return;pickScene(e)});
+  canvas.addEventListener("pointermove",e=>{const hit=raycast(e);canvas.style.cursor=hit?"pointer":"grab"});
+  if(navigator.xr&&navigator.xr.isSessionSupported){navigator.xr.isSessionSupported("immersive-vr").then(ok=>{if(ok)$("#mXR").hidden=false}).catch(()=>{})}
+  renderer.setAnimationLoop(loop);
+}
+let raycaster;
+function raycast(e){
+  if(!raycaster)raycaster=new THREE.Raycaster();
+  const r=canvas.getBoundingClientRect();const m=new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
+  raycaster.setFromCamera(m,camera);const h=raycaster.intersectObjects(clickables,false);return h.length?h[0].object.userData.pav:null;
+}
+function pickScene(e){const id=raycast(e);if(id){stopTour();openPav(id,true)}}
+function flyTo(id){
+  const g=kioskGroups[id];const target=g.position.clone();target.y=1.4;
+  const dir=target.clone().setY(0);const len=dir.length();
+  const camPos=len<.1?new THREE.Vector3(0,4.5,6):target.clone().add(dir.normalize().multiplyScalar(4.2)).setY(3.4);
+  camTween={from:camera.position.clone(),to:camPos,tf:controls.target.clone(),tt:target,t:0};
+}
+function openPav(id,fly){
+  const p=PAV.find(x=>x.id===id);if(!p)return;
+  if(fly)flyTo(id);
+  if(!state.visited.includes(id)){state.visited.push(id);save()}
+  Object.values(kioskGroups).forEach(g=>{if(g.userData.glow)g.userData.glow.material.opacity=g.userData.pav===id?1:.5});
+  $("#infoPanel").innerHTML='<span class="kicker">'+p.kicker+'</span><h3>'+p.nama+'</h3><p>'+p.isi+'</p><ul>'+p.poin.map(x=>"<li>"+x+"</li>").join("")+'</ul><div class="dalil"><b>Dasar:</b> '+p.dalil+'</div><div class="visited" id="visited"></div>';
+  renderVisited();
+  if(state.visited.length>=6)complete("aula","Aula Akad");
+}
+function renderVisited(){const el=$("#visited");if(!el)return;el.innerHTML=PAV.map(p=>'<span class="'+(state.visited.includes(p.id)?"v":"")+'">'+p.nama.replace("Paviliun ","")+'</span>').join("")+'<span>'+state.visited.length+'/7 dibuka</span>'}
+function resize3D(){if(!renderer)return;const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
+let tourIdx=0,tourT=0;
+function stopTour(){tourOn=false;$("#mTour").classList.remove("active")}
+function loop(){
+  const dt=clock.getDelta(),t=clock.elapsedTime;
+  Object.values(kioskGroups).forEach(g=>{const o=g.userData.obj;if(!o)return;const s=o.userData.spin;
+    if(s){if(o.userData.spinAxis==="z")s.rotation.z+=dt;else if(o.userData.selfSpin)o.rotation.y+=dt*.5;else s.rotation.y+=dt*.8}
+    if(o.userData.spin2)o.userData.spin2.rotation.y+=dt*.8;
+    if(o.userData.bob)o.userData.bob.position.y+=Math.sin(t*2)*.002});
+  if(camTween){camTween.t=Math.min(1,camTween.t+dt/1.3);const k=camTween.t<.5?2*camTween.t*camTween.t:1-Math.pow(-2*camTween.t+2,2)/2;
+    camera.position.lerpVectors(camTween.from,camTween.to,k);controls.target.lerpVectors(camTween.tf,camTween.tt,k);if(camTween.t>=1)camTween=null}
+  if(tourOn){tourT+=dt;if(tourT>5){tourT=0;tourIdx=(tourIdx+1)%PAV.length;openPav(PAV[tourIdx].id,true)}}
+  controls.update();renderer.render(scene,camera);
+}
+/* AR via kamera */
+let camStream=null;
+async function setAR(on){
+  const env=scene&&scene.getObjectByName("env");
+  if(on){
+    try{
+      camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"},audio:false});
+      const v=$("#camVideo");v.srcObject=camStream;await v.play();
+      stage.classList.add("ar");scene.background=null;scene.fog=null;env.visible=false;
+      $("#mAR").classList.add("active");$("#mVR").classList.remove("active");
+      $("#hint3d").textContent="Mode AR: aula ditampilkan di atas kamera. Arahkan ponsel ke meja, lalu putar/zoom dan klik paviliun.";
+    }catch(err){
+      toast("Kamera tidak bisa dibuka di sini. Buka tautan GitHub Pages di ponsel dan izinkan kamera.");
+      $("#hint3d").textContent="Kamera ditolak/tidak tersedia. Mode VR 3D tetap aktif.";
+    }
+  }else{
+    if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null}
+    stage.classList.remove("ar");scene.background=new THREE.Color(0x10213a);scene.fog=new THREE.Fog(0x10213a,16,34);env.visible=true;
+    $("#mVR").classList.add("active");$("#mAR").classList.remove("active");$("#hint3d").textContent="Seret untuk memutar · cubit/scroll untuk zoom · klik paviliun";
+  }
+}
+$("#mAR").addEventListener("click",()=>setAR(true));
+$("#mVR").addEventListener("click",()=>setAR(false));
+$("#mTour").addEventListener("click",()=>{tourOn=!tourOn;$("#mTour").classList.toggle("active",tourOn);if(tourOn){tourT=0;openPav(PAV[tourIdx].id,true)}});
+$("#mXR").addEventListener("click",async()=>{
+  try{const s=await navigator.xr.requestSession("immersive-vr",{optionalFeatures:["local-floor"]});renderer.xr.enabled=true;renderer.xr.setReferenceSpaceType("local-floor");await renderer.xr.setSession(s);
+    s.addEventListener("end",()=>{renderer.xr.enabled=false})}catch(e){toast("Sesi headset VR tidak dapat dimulai.")}
+});
+
+/* ---------- MISI 1: SORTIR ---------- */
+const BINS=[{id:"halal",nama:"Sesuai syariah",sub:"Akad sah"},{id:"riba",nama:"Riba",sub:"Tambahan tak sah"},{id:"gharar",nama:"Gharar",sub:"Ketidakjelasan"},{id:"maysir",nama:"Maysir",sub:"Untung-untungan"}];
+const CARDS=[
+ {t:"Pinjam Rp10 juta, wajib kembali Rp11 juta karena tambahan disyaratkan sejak awal.",a:"riba",e:"Tambahan yang disyaratkan atas utang adalah riba nasi'ah."},
+ {t:"Deposito dengan bunga tetap 5% per tahun yang dijanjikan di muka.",a:"riba",e:"Imbal hasil tetap atas uang yang dipinjamkan termasuk bunga; Fatwa MUI No. 1/2004 menggolongkannya riba."},
+ {t:"Menukar emas 10 gram dengan emas 12 gram secara langsung.",a:"riba",e:"Pertukaran barang ribawi sejenis harus sama takarannya; selisihnya riba fadhl."},
+ {t:"Membeli ikan yang masih berenang di laut lepas.",a:"gharar",e:"Objek belum dikuasai dan tidak jelas jumlah/kualitasnya."},
+ {t:"Menjual anak unta yang masih dalam kandungan induknya.",a:"gharar",e:"Contoh klasik gharar dalam hadis: objek belum ada dan belum pasti."},
+ {t:"Membeli kupon undian; pembeli kehilangan uang kupon jika tidak menang.",a:"maysir",e:"Keuntungan satu pihak berasal dari kerugian peserta lain secara untung-untungan."},
+ {t:"Taruhan uang atas hasil pertandingan sepak bola.",a:"maysir",e:"Judi murni: menang-kalah bergantung pada peristiwa spekulatif."},
+ {t:"Bank membeli motor, lalu menjualnya ke nasabah dengan margin yang disebutkan dan disepakati.",a:"halal",e:"Murabahah: harga pokok dan margin diketahui kedua pihak."},
+ {t:"Keuntungan usaha riil dibagi 60:40 antara pemodal dan pengelola.",a:"halal",e:"Mudharabah/musyarakah dengan nisbah atas keuntungan riil."},
+ {t:"Menyewa ruko dengan ujrah Rp3 juta per bulan dan masa sewa jelas.",a:"halal",e:"Ijarah: manfaat dan imbalannya jelas."}
+].map((c,i)=>({...c,i}));
+let selCard=null,sorted={};
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function renderSort(){
+  const deck=$("#deck");deck.innerHTML="";
+  shuffle(CARDS.filter(c=>!sorted[c.i])).forEach(c=>{const b=document.createElement("button");b.type="button";b.className="tcard"+(selCard===c.i?" sel":"");b.textContent=c.t;b.draggable=true;
+    b.addEventListener("click",()=>{selCard=c.i;$$("#deck .tcard").forEach(x=>x.classList.remove("sel"));b.classList.add("sel")});
+    b.addEventListener("dragstart",ev=>{selCard=c.i;ev.dataTransfer.setData("text/plain",c.i)});deck.appendChild(b)});
+  if(!deck.children.length)deck.innerHTML='<span class="muted" style="font-size:.88rem">Semua kartu sudah dipilah.</span>';
+  const bins=$("#bins");bins.innerHTML="";
+  BINS.forEach(bn=>{const d=document.createElement("button");d.type="button";d.className="bin";d.innerHTML='<header><b>'+bn.nama+'</b><small>'+bn.sub+'</small></header>';
+    Object.entries(sorted).filter(([i,v])=>v.bin===bn.id).forEach(([i,v])=>{const s=document.createElement("div");s.className="tcard "+(v.ok?"ok":"no");s.textContent=CARDS[i].t;d.appendChild(s)});
+    d.addEventListener("click",()=>drop(bn.id));d.addEventListener("dragover",ev=>{ev.preventDefault();d.classList.add("drag")});d.addEventListener("dragleave",()=>d.classList.remove("drag"));
+    d.addEventListener("drop",ev=>{ev.preventDefault();d.classList.remove("drag");selCard=+ev.dataTransfer.getData("text/plain");drop(bn.id)});bins.appendChild(d)});
+  const score=Object.values(sorted).filter(v=>v.ok).length;$("#sortScore").textContent=score+"/10";
+}
+function drop(bin){
+  if(selCard==null){toast("Pilih kartu transaksi dulu.");return}
+  const c=CARDS[selCard];const ok=c.a===bin;sorted[c.i]={bin,ok};selCard=null;
+  const fb=$("#sortFb");fb.className="feedback "+(ok?"ok":"no");
+  fb.innerHTML=(ok?"<b>Tepat.</b> ":"<b>Belum tepat.</b> Jawaban: "+BINS.find(b=>b.id===c.a).nama+". ")+c.e+' Skor: <b id="sortScore"></b>';
+  renderSort();
+  if(Object.keys(sorted).length===CARDS.length){const s=Object.values(sorted).filter(v=>v.ok).length;fb.innerHTML+=" <br>Semua kartu terpilah. Skor akhir "+s+"/10.";complete("sort","Misi Sortir")}
+}
+
+/* ---------- MISI 2: MURABAHAH ---------- */
+function murCalc(){
+  const harga=+$("#sHarga").value*1e6,dp=+$("#sDP").value/100,m=+$("#sMargin").value/100,n=+$("#sTenor").value,naik=+$("#sNaik").value/100;
+  const pokok=harga*(1-dp);const marginTotal=pokok*m*n;const jual=pokok+marginTotal;const angs=jual/(n*12);
+  // Kredit konvensional: anuitas dengan suku bunga efektif yang menghasilkan angsuran tahun-1 sama dengan murabahah,
+  // lalu suku bunga mengambang naik sebesar `naik` mulai bulan ke-13 (perbandingan setara).
+  const N=n*12,ann=(P,r,k)=>r===0?P/k:P*r/(1-Math.pow(1+r,-k));
+  let lo=0,hi=0.05;for(let it=0;it<60;it++){const mid=(lo+hi)/2;if(ann(pokok,mid,N)<angs)lo=mid;else hi=mid}
+  const rEff=(lo+hi)/2;
+  let sisa=pokok,rows=[],total=0,pay=0;
+  for(let k=0;k<N;k++){
+    const rate=k<12?rEff:rEff+naik/12;
+    if(k===0||k===12)pay=ann(sisa,rate,N-k);
+    sisa-=pay-sisa*rate;total+=pay;rows.push(pay);
+  }
+  return{harga,pokok,jual,angs,rows,total,n,naik,dpv:harga*dp,rEff:rEff*12};
+}
+function drawMur(){
+  $("#oHarga").textContent=jt(+$("#sHarga").value*1e6);$("#oDP").textContent=$("#sDP").value+"%";$("#oMargin").textContent=$("#sMargin").value+"%";$("#oTenor").textContent=$("#sTenor").value+" tahun";$("#oNaik").textContent="+"+$("#sNaik").value+" poin";
+  const r=murCalc();$("#vJual").textContent=rp(r.jual);$("#vAngs").textContent=rp(r.angs);$("#vKonv").textContent=rp(r.total);$("#lKonv").textContent="Total kredit berbunga (efektif awal "+(r.rEff*100).toFixed(1)+"%/th)";
+  const c=$("#chartMur"),dpr=Math.min(devicePixelRatio,2),W=c.clientWidth,H=c.clientHeight;c.width=W*dpr;c.height=H*dpr;const g=c.getContext("2d");g.scale(dpr,dpr);g.clearRect(0,0,W,H);
+  const padL=62,padB=26,padT=10,padR=10;const N=r.rows.length;const max=Math.max(r.angs,...r.rows)*1.15;
+  const x=i=>padL+(W-padL-padR)*(i/(N-1||1)),y=v=>padT+(H-padT-padB)*(1-v/max);
+  g.font="11px "+css("--f-mono");g.fillStyle=css("--muted");g.strokeStyle=css("--line");g.lineWidth=1;
+  for(let k=0;k<=4;k++){const v=max*k/4;g.beginPath();g.moveTo(padL,y(v));g.lineTo(W-padR,y(v));g.stroke();g.fillText((v/1e3).toFixed(0)+" rb",4,y(v)+4)}
+  for(let yr=0;yr<=r.n;yr++){const i=Math.min(N-1,yr*12);g.fillText("bln "+(yr*12||1),Math.min(x(i)-12,W-50),H-8)}
+  const line=(arr,col,w)=>{g.strokeStyle=col;g.lineWidth=w;g.beginPath();arr.forEach((v,i)=>i?g.lineTo(x(i),y(v)):g.moveTo(x(i),y(v)));g.stroke()};
+  line(r.rows,css("--brass"),2.5);line(new Array(N).fill(r.angs),css("--teal"),3);
+  if(r.n>1){g.fillStyle=css("--brass");g.fillText("bunga naik",x(12)+4,y(r.rows[12])-8)}
+}
+["#sHarga","#sDP","#sMargin","#sTenor","#sNaik"].forEach(s=>$(s).addEventListener("input",drawMur));
+$$("#murChoices .choice").forEach(b=>b.addEventListener("click",()=>{
+  const a=b.dataset.a;$$("#murChoices .choice").forEach(x=>x.classList.remove("ok","no"));const ok=a==="tetap";b.classList.add(ok?"ok":"no");if(!ok)$('#murChoices [data-a="tetap"]').classList.add("ok");
+  const r=murCalc();const fb=$("#murFb");fb.hidden=false;fb.className="feedback "+(ok?"ok":"no");
+  fb.innerHTML=(ok?"<b>Benar.</b> ":"<b>Kurang tepat.</b> ")+"Murabahah adalah jual beli: harga jual "+rp(r.jual)+" sudah disepakati saat akad dan menjadi utang tetap nasabah (Fatwa DSN-MUI No. 04/2000). Kenaikan suku bunga tidak mengubah angsuran "+rp(r.angs)+". Pada kredit berbunga mengambang, angsuran tahun ke-2 naik menjadi "+(r.rows[12]?rp(r.rows[12]):"–")+". Catatan: margin murabahah sering lebih tinggi di awal karena bank menanggung risiko perubahan biaya dana.";
+  complete("mur","Simulator Murabahah");
+}));
+
+/* ---------- MISI 3: MUDHARABAH ---------- */
+let scen="untung",anim=null;
+$("#sNisbah").addEventListener("input",()=>{$("#oNisbah").textContent=$("#sNisbah").value+" : "+(100-$("#sNisbah").value)});
+$$("#scen button").forEach(b=>b.addEventListener("click",()=>{scen=b.dataset.s;$$("#scen button").forEach(x=>x.classList.toggle("on",x===b))}));
+function mudResult(){
+  const modal=100e6,n=+$("#sNisbah").value/100;let mine,hadi,loss;
+  if(scen==="untung"){const p=30e6;mine=modal+p*n;hadi=p*(1-n);loss="Tidak ada"}
+  else if(scen==="impas"){mine=modal;hadi=0;loss="Tidak ada"}
+  else if(scen==="rugi"){mine=modal-20e6;hadi=0;loss="Pemilik modal"}
+  else{mine=modal;hadi=-20e6;loss="Mudharib (lalai)"}
+  return{mine,hadi,loss,n};
+}
+function drawFlow(progress,res){
+  const c=$("#flow"),dpr=Math.min(devicePixelRatio,2),W=c.clientWidth,H=c.clientHeight;c.width=W*dpr;c.height=H*dpr;const g=c.getContext("2d");g.scale(dpr,dpr);
+  const A={x:W*.17,y:H*.45},B={x:W*.83,y:H*.45},U={x:W*.5,y:H*.2};
+  const node=(p,label,sub,col)=>{g.fillStyle=col;g.beginPath();g.arc(p.x,p.y,28,0,7);g.fill();g.fillStyle=css("--ink");g.font="600 13px "+css("--f-body");g.textAlign="center";g.fillText(label,p.x,p.y+46);g.fillStyle=css("--muted");g.font="11px "+css("--f-body");g.fillText(sub,p.x,p.y+61)};
+  g.strokeStyle=css("--line");g.lineWidth=2;g.setLineDash([5,5]);g.beginPath();g.moveTo(A.x,A.y);g.lineTo(U.x,U.y);g.lineTo(B.x,B.y);g.stroke();g.setLineDash([]);
+  node(A,"Anda","Shahibul maal",css("--teal"));node(B,"Pak Hadi","Mudharib · tenaga & keahlian",css("--brass"));
+  g.fillStyle=css("--surface");g.strokeStyle=css("--ink");g.lineWidth=1.5;g.beginPath();g.rect(U.x-46,U.y-18,92,36);g.fill();g.stroke();g.fillStyle=css("--ink");g.font="600 12px "+css("--f-body");g.textAlign="center";g.fillText("Usaha katering",U.x,U.y+4);
+  const coin=(x,y,col,txt)=>{g.fillStyle=col;g.beginPath();g.arc(x,y,10,0,7);g.fill();if(txt){g.fillStyle=css("--ink");g.font="600 11px "+css("--f-mono");g.fillText(txt,x,y-16)}};
+  const lerp=(p,q,t)=>({x:p.x+(q.x-p.x)*t,y:p.y+(q.y-p.y)*t});
+  if(progress<=0){g.fillStyle=css("--muted");g.font="12px "+css("--f-body");g.fillText("Modal Rp100 jt siap disalurkan",W/2,H*.88);return}
+  const t1=Math.min(1,progress/0.4);const p1=lerp(A,U,t1);coin(p1.x,p1.y,"#e2b64e","100 jt");
+  if(progress>0.45&&res){const t2=Math.min(1,(progress-.45)/.5);const ta=lerp(U,A,t2),tb=lerp(U,B,t2);
+    coin(ta.x,ta.y+30,css("--teal"),jt(res.mine));if(res.hadi!==0)coin(tb.x,tb.y+30,res.hadi<0?css("--bad"):css("--brass"),(res.hadi<0?"ganti ":"")+jt(Math.abs(res.hadi)));}
+  if(progress>=1&&res){g.fillStyle=css("--ink");g.font="600 12px "+css("--f-body");g.fillText("Penanggung rugi: "+res.loss,W/2,H*.9)}
+}
+$("#runMud").addEventListener("click",()=>{
+  const guess=$("#mudGuess").value;if(!guess){toast("Pilih tebakan terlebih dahulu.");return}
+  const res=mudResult();let p=0;cancelAnimationFrame(anim);
+  const step=()=>{p+=0.018;drawFlow(Math.min(p,1),res);if(p<1)anim=requestAnimationFrame(step)};step();
+  $("#vMine").textContent=jt(res.mine);$("#vHadi").textContent=res.hadi<0?"Mengganti "+jt(-res.hadi):jt(res.hadi);$("#vLoss").textContent=res.loss;
+  const ok=guess==="modal";const fb=$("#mudFb");fb.className="feedback "+(ok?"ok":"no");
+  const desc={untung:"Keuntungan Rp30 jt dibagi "+Math.round(res.n*100)+":"+Math.round((1-res.n)*100)+". Modal kembali utuh kepada Anda.",impas:"Tidak ada laba untuk dibagi; modal kembali utuh dan Pak Hadi tidak mendapat bagian, kerugiannya berupa tenaga dan waktu.",rugi:"Kerugian Rp20 jt karena risiko usaha biasa ditanggung Anda sebagai pemilik modal. Pak Hadi rugi tenaga, bukan uang.",lalai:"Karena kerugian akibat kelalaian, Pak Hadi wajib menanggungnya sehingga modal Anda dipulihkan."}[scen];
+  fb.innerHTML=(ok?"<b>Tebakan Anda tepat.</b> ":"<b>Tebakan kurang tepat.</b> Kaidahnya: kerugian ditanggung pemilik modal kecuali mudharib lalai atau melanggar akad (Fatwa DSN-MUI No. 07/2000). ")+desc+" Coba skenario lain untuk membandingkan.";
+  state.mudRuns=(state.mudRuns||0)+1;save();
+  complete("mud","Lab Mudharabah");
+});
+
+/* ---------- GENAI ---------- */
+const AI={key:store.get("key",""),model:store.get("model","gemini-2.5-flash")};
+function aiOn(){return !!AI.key}
+function renderAIChip(){const c=$("#aiChip");c.textContent=aiOn()?"AI: Gemini aktif":"AI: mode luring";c.classList.toggle("on",aiOn())}
+async function gemini(prompt,schemaHint){
+  const url="https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(AI.model)+":generateContent?key="+encodeURIComponent(AI.key);
+  const res=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({contents:[{role:"user",parts:[{text:prompt}]}],generationConfig:{temperature:.9,responseMimeType:"application/json"}})});
+  if(!res.ok)throw new Error("HTTP "+res.status);
+  const j=await res.json();const txt=j.candidates&&j.candidates[0]&&j.candidates[0].content.parts.map(p=>p.text).join("");
+  return JSON.parse(txt.replace(/^```json|```$/g,"").trim());
+}
+const openAI=()=>{$("#apiKey").value=AI.key;$("#apiModel").value=AI.model;$("#aiTestMsg").textContent="";$("#aiModal").hidden=false;$("#apiKey").focus()};
+$("#aiChip").addEventListener("click",openAI);$("#openAI2").addEventListener("click",openAI);
+$("#aiClose").addEventListener("click",()=>$("#aiModal").hidden=true);
+$("#aiClear").addEventListener("click",()=>{AI.key="";store.set("key","");renderAIChip();$("#aiModal").hidden=true;toast("Mode luring aktif.")});
+$("#aiSave").addEventListener("click",async()=>{
+  AI.key=$("#apiKey").value.trim();AI.model=$("#apiModel").value.trim()||"gemini-2.5-flash";store.set("key",AI.key);store.set("model",AI.model);
+  if(!AI.key){renderAIChip();return}
+  $("#aiTestMsg").innerHTML='<span class="spinner"></span> Menguji koneksi…';
+  try{await gemini('Balas JSON {"ok":true}');$("#aiTestMsg").textContent="Terhubung. Kasus berikutnya dibuat oleh Gemini.";renderAIChip();setTimeout(()=>$("#aiModal").hidden=true,900)}
+  catch(e){$("#aiTestMsg").textContent="Gagal terhubung ("+e.message+"). Periksa kunci/model. Aplikasi tetap bisa dipakai dalam mode luring.";AI.key="";store.set("key","");renderAIChip()}
+});
+
+/* generator luring: templat + parameter acak (variasi visual otomatis) */
+const NAMA=["Bu Rina","Pak Darto","Mbak Laila","Mas Fikri","Bu Wulan","Pak Ahmad","Kak Nadia","Pak Yusuf","Bu Siti","Mas Bayu"];
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const rnd=(a,b,s)=>Math.round((a+Math.random()*(b-a))/s)*s;
+const TPL={
+ murabahah:[()=>{const n=pick(NAMA),it=pick(["sepeda motor","laptop untuk kuliah","mesin jahit","kulkas toko"]),h=rnd(8,40,1),m=rnd(8,15,1);return{judul:n+" ingin membeli "+it,cerita:n+" butuh "+it+" seharga "+h+" juta rupiah, tetapi belum punya uang tunai. Ia ingin mencicil dengan jumlah angsuran yang pasti sampai lunas. Bank bersedia membelikan barangnya terlebih dahulu.",pihak:["Bank Syariah",n,"Penjual/Dealer"],alur:[{dari:0,ke:2,label:"Bank membeli "+it+" Rp"+h+" jt"},{dari:2,ke:0,label:"Barang jadi milik bank"},{dari:0,ke:1,label:"Dijual Rp"+(h*(1+m/100)).toFixed(1)+" jt (margin "+m+"%)"},{dari:1,ke:0,label:"Angsuran tetap per bulan"}],penjelasan:"Ini murabahah: bank membeli barang, lalu menjualnya kepada nasabah dengan harga pokok Rp"+h+" jt plus margin "+m+"% yang disebutkan terbuka. Harga jual tetap sampai lunas."}},
+  ()=>{const n=pick(NAMA),q=rnd(200,600,50),h=rnd(15,60,5);return{judul:"Toko kelontong "+n+" kehabisan stok",cerita:n+" ingin membeli "+q+" karton bahan pokok senilai Rp"+h+" juta dari distributor untuk dijual kembali, dan membayar ke bank setelah 6 bulan dengan harga yang sudah pasti.",pihak:["Bank Syariah",n,"Distributor"],alur:[{dari:0,ke:2,label:"Membeli stok Rp"+h+" jt"},{dari:0,ke:1,label:"Menjual stok + margin"},{dari:1,ke:0,label:"Bayar tangguh 6 bulan"}],penjelasan:"Kebutuhan berupa barang dagangan dengan harga pasti → murabahah (jual beli tangguh). Bank memiliki barang dulu, lalu menjual dengan margin yang disepakati."}}],
+ mudharabah:[()=>{const n=pick(NAMA),u=pick(["kedai kopi","jasa laundry","budidaya lele","usaha konveksi"]),mdl=rnd(50,200,10),nb=pick([30,40,50,60]);return{judul:n+" punya keahlian, tapi tak punya modal",cerita:n+" berpengalaman mengelola "+u+" namun tidak memiliki modal sama sekali. Bank menyediakan seluruh modal Rp"+mdl+" juta. Keuntungan akan dibagi "+nb+":"+(100-nb)+" untuk bank dan "+n+".",pihak:["Bank Syariah",n,"Usaha "+u],alur:[{dari:0,ke:2,label:"100% modal Rp"+mdl+" jt"},{dari:1,ke:2,label:"Keahlian & pengelolaan"},{dari:2,ke:0,label:"Laba × "+nb+"%"},{dari:2,ke:1,label:"Laba × "+(100-nb)+"%"}],penjelasan:"Seluruh modal dari bank dan pengelolaan oleh nasabah → mudharabah. Laba dibagi sesuai nisbah; rugi finansial ditanggung bank kecuali nasabah lalai."}},
+  ()=>{const n=pick(NAMA),d=rnd(5,100,5),nb=pick([40,45,55,60]);return{judul:n+" ingin dana deposito ikut produktif",cerita:n+" menyimpan Rp"+d+" juta di bank selama 12 bulan dan ingin memperoleh imbal hasil yang berasal dari keuntungan riil pembiayaan bank, dengan nisbah "+nb+":"+(100-nb)+".",pihak:[n,"Bank Syariah","Pembiayaan usaha"],alur:[{dari:0,ke:1,label:"Dana Rp"+d+" jt (modal)"},{dari:1,ke:2,label:"Disalurkan & dikelola bank"},{dari:2,ke:1,label:"Pendapatan riil"},{dari:1,ke:0,label:"Bagi hasil "+nb+"%"}],penjelasan:"Deposito syariah memakai mudharabah: nasabah sebagai shahibul maal, bank sebagai mudharib. Imbal hasil berupa nisbah, bukan bunga tetap."}}],
+ musyarakah:[()=>{const n=pick(NAMA),tot=rnd(200,800,50),own=pick([30,40,50]);return{judul:n+" ingin memperbesar usaha bersama bank",cerita:n+" memiliki usaha pabrik tahu dan menyetor "+own+"% dari kebutuhan modal Rp"+tot+" juta untuk mesin baru. Sisanya disetor bank. Keduanya ikut menanggung risiko.",pihak:["Bank Syariah",n,"Proyek mesin baru"],alur:[{dari:0,ke:2,label:"Modal "+(100-own)+"%"},{dari:1,ke:2,label:"Modal "+own+"% + kelola"},{dari:2,ke:0,label:"Laba sesuai kesepakatan"},{dari:2,ke:1,label:"Rugi sesuai porsi modal"}],penjelasan:"Kedua pihak menyetor modal → musyarakah. Laba dibagi sesuai kesepakatan, kerugian sesuai porsi modal."}},
+  ()=>{const n=pick(NAMA),hr=rnd(300,900,50),dp=pick([10,20,30]);return{judul:n+" ingin memiliki rumah bertahap",cerita:n+" dan bank bersama-sama membeli rumah seharga Rp"+hr+" juta: "+n+" "+dp+"%, bank sisanya. Setiap bulan "+n+" membeli porsi bank sedikit demi sedikit sambil membayar sewa atas porsi bank.",pihak:["Bank Syariah",n,"Rumah"],alur:[{dari:0,ke:2,label:"Porsi bank "+(100-dp)+"%"},{dari:1,ke:2,label:"Porsi nasabah "+dp+"%"},{dari:1,ke:0,label:"Beli porsi bank + sewa"}],penjelasan:"Kepemilikan bersama yang porsi bank berkurang bertahap → musyarakah mutanaqishah (Fatwa DSN-MUI No. 73/2008)."}}],
+ ijarah:[()=>{const n=pick(NAMA),o=pick(["alat berat ekskavator","mobil boks","gedung serbaguna","mesin fotokopi"]),u=rnd(3,30,1);return{judul:n+" butuh "+o+" selama setahun",cerita:n+" hanya memerlukan manfaat "+o+" untuk proyek 12 bulan dan tidak berniat memilikinya. Bank membeli barang itu lalu menyewakannya dengan imbalan Rp"+u+" juta per bulan.",pihak:["Bank Syariah",n,o],alur:[{dari:0,ke:2,label:"Bank memiliki objek"},{dari:0,ke:1,label:"Manfaat (hak guna)"},{dari:1,ke:0,label:"Ujrah Rp"+u+" jt/bulan"}],penjelasan:"Yang dipindahkan hanya manfaat, bukan kepemilikan → ijarah. Pemeliharaan pokok menjadi tanggungan bank sebagai pemilik."}},
+  ()=>{const n=pick(NAMA),u=rnd(2,8,1);return{judul:n+" memerlukan jasa layanan kesehatan",cerita:n+" membutuhkan pembiayaan jasa persalinan di rumah sakit. Bank membeli manfaat jasa dari rumah sakit, lalu memberikannya kepada "+n+" dengan imbalan ujrah yang dicicil Rp"+u+" juta per bulan.",pihak:["Bank Syariah",n,"Rumah sakit"],alur:[{dari:0,ke:2,label:"Membeli manfaat jasa"},{dari:0,ke:1,label:"Manfaat jasa"},{dari:1,ke:0,label:"Ujrah dicicil"}],penjelasan:"Objek akad berupa manfaat jasa, bukan barang → ijarah (multijasa), berdasarkan Fatwa DSN-MUI No. 44/2004."}}],
+ wadiah:[()=>{const n=pick(NAMA),d=rnd(5,80,5);return{judul:n+" ingin dana yang aman dan bisa diambil kapan saja",cerita:n+" ingin menyimpan Rp"+d+" juta untuk kebutuhan harian usahanya. Ia tidak mengharapkan bagi hasil, hanya keamanan dan bisa menarik dana kapan saja lewat cek/bilyet giro.",pihak:[n,"Bank Syariah","Kegiatan bank"],alur:[{dari:0,ke:1,label:"Titip Rp"+d+" jt"},{dari:1,ke:2,label:"Boleh dimanfaatkan (yad dhamanah)"},{dari:1,ke:0,label:"Dijamin utuh + bonus sukarela"}],penjelasan:"Titipan yang dapat ditarik kapan saja dan dijamin → giro wadiah yad dhamanah. Bonus boleh diberikan, tetapi tidak dijanjikan di awal."}}]
+};
+function localCase(level){
+  const keys=Object.keys(TPL);const ak=pick(keys);const c=pick(TPL[ak])();c.akad_benar=ak;c.sumber="Generator luring (templat + parameter acak)";
+  if(level==="sulit"){c.cerita+=" Di tengah negosiasi, ada yang menyarankan agar imbalan bank dihitung sebagai persentase tetap dari dana per tahun. Abaikan saran itu dan tentukan akad yang sah."}
+  return c;
+}
+async function aiCase(level){
+  const recent=(state.recent||[]).slice(-3).join(", ");
+  const prompt=`Anda dosen mata kuliah Pengantar Perbankan Syariah di Indonesia. Buat SATU studi kasus nasabah baru tingkat ${level} untuk mahasiswa semester awal.
+Pilih akad_benar dari: wadiah, mudharabah, musyarakah, murabahah, ijarah. Hindari mengulang akad: ${recent||"-"}.
+Gunakan nama dan konteks usaha Indonesia, angka rupiah realistis. Tingkat sulit boleh memuat unsur pengecoh (mis. usulan bunga tetap) yang harus ditolak.
+Kasus harus sesuai fatwa DSN-MUI. JANGAN sebut nama akad di judul atau cerita.
+Balas HANYA JSON:
+{"judul":"maks 9 kata","cerita":"2-4 kalimat","pihak":["3 nama pihak, pendek"],"alur":[{"dari":0,"ke":1,"label":"maks 6 kata, berisi angka bila ada"}],"akad_benar":"...","penjelasan":"2 kalimat, sebut fatwa DSN-MUI yang relevan"}
+alur berisi 3-4 panah antar indeks pihak (0..2).`;
+  const c=await gemini(prompt);c.sumber="Google Gemini ("+AI.model+")";
+  if(!AKAD[c.akad_benar]||!Array.isArray(c.pihak)||c.pihak.length<3||!Array.isArray(c.alur))throw new Error("format");
+  return c;
+}
+let curCase=null,chosen=null,level="mudah",answered=false;
+function renderDiagram(c,full){
+  const W=640,H=320;const pos=[{x:100,y:215},{x:540,y:215},{x:320,y:50}];let labels='';
+  if(c.pihak.length>3)c.pihak=c.pihak.slice(0,3);
+  let s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Diagram alur akad"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--teal)"/></marker></defs>';
+  const pairCount={};
+  (full?c.alur:[]).forEach((a,i)=>{const p=pos[a.dari]||pos[0],q=pos[a.ke]||pos[1];const key=[Math.min(a.dari,a.ke),Math.max(a.dari,a.ke)].join("-");const k=pairCount[key]=(pairCount[key]||0)+1;
+    const off=(k%2?1:-1)*(28+12*Math.floor((k-1)/2))*(a.dari<a.ke?1:-1);
+    const mx=(p.x+q.x)/2,my=(p.y+q.y)/2;const dx=q.x-p.x,dy=q.y-p.y,L=Math.hypot(dx,dy)||1;const nx=-dy/L,ny=dx/L;const cx=mx+nx*off*2,cy=my+ny*off*2;
+    const sx=p.x+dx/L*70,sy=p.y+dy/L*34,ex=q.x-dx/L*76,ey=q.y-dy/L*38;
+    s+='<path d="M'+sx+','+sy+' Q'+cx+','+cy+' '+ex+','+ey+'" fill="none" stroke="var(--teal)" stroke-width="2" marker-end="url(#ah)"><animate attributeName="stroke-dasharray" from="0,800" to="800,0" dur="0.9s" begin="'+(i*0.35)+'s" fill="freeze"/></path>';
+    const lx=(mx+cx)/2,ly=(my+cy)/2;const lab=String(a.label).slice(0,40);
+    labels+='<g><rect x="'+(lx-lab.length*3.3-6)+'" y="'+(ly-11)+'" width="'+(lab.length*6.6+12)+'" height="20" rx="5" fill="var(--surface)" stroke="var(--line)"/><text x="'+lx+'" y="'+(ly+4)+'" text-anchor="middle" font-size="11" fill="var(--ink)" font-family="var(--f-body)">'+esc(lab)+'</text></g>'});
+  c.pihak.forEach((p,i)=>{const P=pos[i];const col=i===0?"var(--teal)":i===1?"var(--brass)":"var(--muted)";
+    s+='<g><rect x="'+(P.x-80)+'" y="'+(P.y-26)+'" width="160" height="52" rx="10" fill="var(--surface)" stroke="'+col+'" stroke-width="2"/><text x="'+P.x+'" y="'+(P.y+5)+'" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink)" font-family="var(--f-body)">'+esc(String(p).slice(0,24))+'</text></g>'});
+  s+=labels;
+  if(!full)s+='<text x="320" y="300" text-anchor="middle" font-size="12" fill="var(--muted)" font-family="var(--f-body)">Siapa memberi apa kepada siapa? Jawab dulu untuk membuka alurnya.</text>';
+  s+="</svg>";$("#caseDiagram").innerHTML=s;
+}
+function esc(t){return String(t).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]))}
+async function newCase(){
+  const btn=$("#genCase");btn.disabled=true;btn.innerHTML='<span class="spinner"></span> Membuat…';
+  let c;try{c=aiOn()?await aiCase(level):localCase(level)}catch(e){c=localCase(level);c.sumber+=" · Gemini gagal ("+e.message+"), dipakai cadangan"}
+  curCase=c;chosen=null;answered=false;state.recent=(state.recent||[]).concat(c.akad_benar).slice(-5);save();
+  $("#caseSrc").textContent="Sumber: "+c.sumber+" · tingkat "+level;$("#caseTitle").textContent=c.judul;$("#caseStory").textContent=c.cerita;
+  renderDiagram(c,false);renderAkadOpts();$("#reason").value="";$("#caseResult").hidden=true;$("#evalCase").disabled=false;$("#evalCase").textContent="Nilai jawaban dengan AI";
+  btn.disabled=false;btn.textContent="Buat kasus baru";
+}
+function renderAkadOpts(){
+  const el=$("#akadOpts");el.innerHTML="";Object.entries(AKAD).forEach(([k,v])=>{const b=document.createElement("button");b.type="button";b.textContent=v.nama;b.dataset.k=k;
+    if(chosen===k)b.classList.add("on");if(answered){if(k===curCase.akad_benar)b.classList.add("ok");else if(k===chosen)b.classList.add("no")}
+    b.addEventListener("click",()=>{if(answered)return;chosen=k;renderAkadOpts()});el.appendChild(b)});
+}
+const KW={murabahah:["jual","beli","margin","harga","barang","milik","angsur","cicil"],mudharabah:["modal","bagi hasil","nisbah","kelola","keahlian","rugi","shahibul","mudharib"],musyarakah:["bersama","modal","porsi","kongsi","mitra","rugi","setor","mutanaqishah"],ijarah:["sewa","manfaat","ujrah","guna","milik","jasa"],wadiah:["titip","simpan","jamin","bonus","aman","tarik","giro"]};
+function localEval(c,k,txt){
+  const ok=k===c.akad_benar;const t=txt.toLowerCase();const hits=KW[c.akad_benar].filter(w=>t.includes(w));
+  let skor=(ok?2:0)+Math.min(2,hits.length>=3?2:hits.length>=1?1:0);if(!ok)skor=Math.min(skor,1);
+  const miss=KW[c.akad_benar].filter(w=>!hits.includes(w)).slice(0,3);
+  return{skor,umpan_balik:(ok?"Pilihan akad tepat. ":"Akad yang tepat adalah "+AKAD[c.akad_benar].nama+". ")+(hits.length?"Alasan Anda sudah menyinggung: "+hits.join(", ")+". ":"Alasan Anda belum menyebut ciri pokok akadnya. ")+"Perkuat dengan konsep: "+miss.join(", ")+".",miskonsepsi:ok?"":"Perhatikan siapa yang menyediakan modal/barang dan apa yang dipindahkan (kepemilikan, manfaat, atau modal)."};
+}
+async function aiEval(c,k,txt){
+  const prompt=`Anda penilai mata kuliah Pengantar Perbankan Syariah. Kasus: "${c.cerita}". Kunci akad: ${c.akad_benar}. Penjelasan kunci: ${c.penjelasan}
+Mahasiswa memilih akad: ${k}. Alasan mahasiswa: "${txt}".
+Rubrik 0-4: 2 poin jika akad tepat; +1 jika alasan menyebut ciri pokok akad (pihak penyedia modal/barang, objek yang dipindahkan); +1 jika alasan bebas miskonsepsi dan menyinggung kepatuhan syariah (tanpa riba/gharar). Jika akad salah, skor maksimal 1.
+Balas HANYA JSON: {"skor":0,"umpan_balik":"2-3 kalimat Sokratik dalam bahasa Indonesia, sapa dengan 'Anda'","miskonsepsi":"1 kalimat atau string kosong"}`;
+  const r=await gemini(prompt);r.skor=Math.max(0,Math.min(4,Math.round(+r.skor||0)));return r;
+}
+$("#levels").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;level=b.dataset.l;$$("#levels button").forEach(x=>x.classList.toggle("on",x===b))});
+$("#genCase").addEventListener("click",newCase);
+$("#evalCase").addEventListener("click",async()=>{
+  if(!curCase)return;if(!chosen){toast("Pilih salah satu akad.");return}
+  const txt=$("#reason").value.trim();if(txt.length<15){toast("Tulis alasan minimal satu kalimat.");return}
+  const btn=$("#evalCase");btn.disabled=true;btn.innerHTML='<span class="spinner"></span> Menilai…';
+  let r;try{r=aiOn()?await aiEval(curCase,chosen,txt):localEval(curCase,chosen,txt)}catch(e){r=localEval(curCase,chosen,txt);r.umpan_balik+=" (dinilai dengan rubrik luring)"}
+  answered=true;renderAkadOpts();renderDiagram(curCase,true);
+  $("#caseResult").hidden=false;$("#caseScore").textContent=r.skor+"/4";$("#caseVerdict").textContent=chosen===curCase.akad_benar?"Akad tepat":"Akad belum tepat";
+  const fb=$("#caseFb");fb.className="feedback "+(chosen===curCase.akad_benar?"ok":"no");
+  fb.innerHTML="<b>Umpan balik AI:</b> "+esc(r.umpan_balik)+(r.miskonsepsi?"<br><b>Miskonsepsi:</b> "+esc(r.miskonsepsi):"")+"<br><b>Kunci:</b> "+esc(curCase.penjelasan);
+  btn.textContent="Sudah dinilai · klik Buat kasus baru";
+  state.labCount=(state.labCount||0)+1;save();renderProgress();if(state.labCount>=3)complete("lab","Lab Kasus AI");
+});
+
+/* ---------- EVALUASI ---------- */
+const QUIZ=[
+ {q:"Undang-undang yang menjadi dasar hukum perbankan syariah di Indonesia adalah…",o:["UU No. 10 Tahun 1998","UU No. 21 Tahun 2008","UU No. 7 Tahun 1992","UU No. 40 Tahun 2007"],a:1,e:"UU No. 21 Tahun 2008 tentang Perbankan Syariah."},
+ {q:"Lembaga yang berwenang mengeluarkan fatwa produk keuangan syariah di Indonesia adalah…",o:["OJK","Bank Indonesia","DSN-MUI","Kementerian Agama"],a:2,e:"DSN-MUI menerbitkan fatwa; DPS mengawasi penerapannya di tiap bank."},
+ {q:"Menukar 10 gram emas dengan 12 gram emas secara tunai termasuk…",o:["Gharar","Riba fadhl","Maysir","Ijarah"],a:1,e:"Barang ribawi sejenis wajib sama takaran dan tunai."},
+ {q:"Dalam murabahah, apa yang terjadi bila suku bunga pasar naik setelah akad?",o:["Harga jual ikut naik","Harga jual tetap","Margin dinegosiasi ulang sepihak oleh bank","Akad otomatis batal"],a:1,e:"Harga jual murabahah disepakati saat akad dan tidak berubah."},
+ {q:"Dalam mudharabah, kerugian usaha yang bukan karena kelalaian ditanggung oleh…",o:["Mudharib","Shahibul maal","Dibagi sesuai nisbah","Bank Indonesia"],a:1,e:"Mudharib menanggung kerugian tenaga; kerugian modal oleh pemilik modal."},
+ {q:"Pembagian kerugian dalam musyarakah dilakukan berdasarkan…",o:["Nisbah keuntungan","Porsi modal","Lama usaha","Keputusan bank"],a:1,e:"Fatwa DSN-MUI No. 08/2000: kerugian dibagi sesuai porsi modal."},
+ {q:"Akad yang memindahkan hak guna tanpa memindahkan kepemilikan adalah…",o:["Murabahah","Ijarah","Wadiah","Musyarakah"],a:1,e:"Ijarah = sewa atas manfaat."},
+ {q:"Pada giro wadiah yad dhamanah, bonus kepada nasabah…",o:["Wajib dijanjikan di awal","Dihitung dengan persentase tetap","Boleh diberikan sukarela tanpa diperjanjikan","Dilarang sama sekali"],a:2,e:"Fatwa DSN-MUI No. 01/2000: tidak ada imbalan yang disyaratkan, kecuali pemberian sukarela."}
+];
+function renderQuiz(){
+  $("#quiz").innerHTML=QUIZ.map((x,i)=>'<fieldset class="qitem" style="border:1px solid var(--line)"><legend class="sr" style="position:absolute;left:-9999px">Soal '+(i+1)+'</legend><p>'+(i+1)+'. '+x.q+'</p>'+x.o.map((o,j)=>'<label id="l'+i+'_'+j+'"><input type="radio" name="q'+i+'" id="q'+i+'_'+j+'" value="'+j+'"> '+o+'</label>').join("")+'<div class="ex" id="ex'+i+'" hidden></div></fieldset>').join("");
+}
+$("#submitQuiz").addEventListener("click",()=>{
+  let s=0,blank=0;QUIZ.forEach((x,i)=>{const v=document.querySelector('input[name="q'+i+'"]:checked');x.o.forEach((_,j)=>$("#l"+i+"_"+j).classList.remove("ok","no"));
+    $("#l"+i+"_"+x.a).classList.add("ok");if(!v)blank++;else if(+v.value===x.a)s++;else $("#l"+i+"_"+v.value).classList.add("no");const ex=$("#ex"+i);ex.hidden=false;ex.textContent=x.e});
+  const score=Math.round(s/QUIZ.length*100);const mins=Math.floor(state.elapsed/60);
+  $("#quizResult").innerHTML=score>=75?'<div class="cert"><span class="eyebrow">Lencana diraih</span><h3 style="font-size:1.6rem">Penasihat Akad</h3><p>Skor <b>'+score+'</b> · '+state.visited.length+'/7 paviliun · '+(state.labCount||0)+' kasus AI · waktu belajar '+mins+' menit</p></div>':'<div class="feedback no">Skor Anda <b>'+score+'</b>'+(blank?" ("+blank+" soal kosong)":"")+'. Tinjau kembali paviliun di Aula 3D lalu coba lagi.</div>';
+  $("#bd-eval").textContent="Skor "+score;complete("eval","Evaluasi");
+});
+$("#resetAll").addEventListener("click",()=>{Object.assign(state,{done:{},visited:[],labCount:0,t0:null,elapsed:0,mudRuns:0});save();sorted={};selCard=null;renderSort();renderQuiz();$("#quizResult").innerHTML="";$$(".badge-done").forEach(b=>{b.classList.remove("ok");b.textContent="Belum selesai"});$("#timerChip").textContent="⏱ 00:00";renderProgress();renderVisited();toast("Progres direset.")});
+
+/* ---------- boot ---------- */
+renderAIChip();renderSort();drawMur();window.addEventListener("resize",()=>{drawMur();drawFlow(0)});
+$("#oNisbah").textContent=$("#sNisbah").value+" : "+(100-$("#sNisbah").value);drawFlow(0);
+renderQuiz();renderProgress();renderVisited();
+try{init3D()}catch(e){$("#hint3d").textContent="WebGL tidak tersedia di perangkat ini."}
+newCase();
+})();
+</script>
+
+</body>
+</html>
